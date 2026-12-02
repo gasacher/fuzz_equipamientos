@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { AdminInventarioTable } from "@/components/AdminInventarioTable";
+import { isFeaturedInstrument } from "@/lib/featured-ids";
 import { prisma } from "@/lib/prisma";
+import { workingInventoryWhere } from "@/lib/working-inventory";
 
 export default async function InventarioPage() {
   const items = await prisma.instrument.findMany({
+    where: workingInventoryWhere,
     orderBy: [{ categoria: "asc" }, { titulo: "asc" }],
   });
 
@@ -20,6 +23,7 @@ export default async function InventarioPage() {
     fb: i.fb,
     ml: i.ml,
     visibleInCatalog: i.visibleInCatalog,
+    featured: isFeaturedInstrument(i.id),
     imageUrl: i.imageUrl,
   }));
 
@@ -29,8 +33,7 @@ export default async function InventarioPage() {
         <div>
           <h1 className="fuzz-title text-3xl">Inventario</h1>
           <p className="mt-2 max-w-xl text-sm text-[#9c9c9c]">
-            Estado, ubicación e historial de cada producto. Los cambios al catálogo web son
-            automáticos.
+            Productos publicados y pendientes que todavía no están en el sitio del cliente. Estado, ubicación e historial de cada producto.
           </p>
         </div>
         <Link href="/admin/inventario/nuevo" className="btn-fuzz">

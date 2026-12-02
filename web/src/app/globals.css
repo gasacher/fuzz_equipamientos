@@ -6,6 +6,7 @@
   --fuzz-black: #000000;
   --fuzz-gray: #f2f2f2;
   --fuzz-muted: #9c9c9c;
+  --fuzz-gold: #c9a84c;
 }
 
 @theme inline {
@@ -55,6 +56,34 @@ body {
   color: #fff;
 }
 
+.hero-ig-mark {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--fuzz-gold);
+  background: #0a0a0a;
+  box-shadow: 0 0 0 3px #0a0a0a, 0 0 0 4.5px #3a3424;
+}
+.hero-ig-mark svg {
+  width: 36px;
+  height: 36px;
+  fill: currentColor;
+  display: block;
+}
+.hero-handle {
+  color: var(--fuzz-gold);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: 18px;
+}
+.hero-meta {
+  color: #cfcfcf;
+  font-size: 15px;
+  font-weight: 500;
+}
+
 .fuzz-input {
   width: 100%;
   background: #111;
@@ -98,4 +127,109 @@ body {
 }
 .stat-card:hover {
   border-color: var(--fuzz-red);
+}
+
+.cat-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+  overflow-x: auto;
+  padding: 10px 4px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3424 transparent;
+}
+.cat-tile {
+  display: flex;
+  flex: 0 0 88px;
+  width: 88px;
+  max-width: 88px;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  text-align: center;
+}
+.cat-icon {
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #0a0a0a;
+  box-shadow: 0 0 0 3px #0a0a0a, 0 0 0 4.5px #3a3424;
+}
+.cat-icon img,
+.cat-icon svg {
+  width: 72px;
+  height: 72px;
+  max-width: 72px;
+  max-height: 72px;
+  object-fit: contain;
+  display: block;
+}
+.cat-icon-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #c9a84c;
+}
+.cat-tile:hover .cat-icon, .cat-tile.on .cat-icon {
+  box-shadow: 0 0 0 3px #0a0a0a, 0 0 0 5px #c9a84c, 0 0 18px rgba(201,168,76,.3);
+}
+.ci-cone, .ci-led, .ci-string, .ci-stick, .ci-key, .ci-bob, .ci-wave, .ci-cym, .ci-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ci-cone { animation: fuzz-pulse 1.8s ease-in-out infinite; }
+.ci-cone.d2 { animation-delay: .25s; }
+.ci-led { animation: fuzz-blink 1.6s ease-in-out infinite; }
+.ci-string { animation: fuzz-strings .7s ease-in-out infinite; }
+.ci-stick { transform-origin: 80% 90%; animation: fuzz-tap 1.5s ease-in-out infinite; }
+.ci-key { animation: fuzz-press 1.6s ease-in-out infinite; }
+.ci-bob { animation: fuzz-bob 2s ease-in-out infinite; }
+.ci-wave { animation: fuzz-waves 1.5s ease-in-out infinite; }
+.ci-wave.d2 { animation-delay: .2s; }
+.ci-cym { animation: fuzz-cym 2.2s ease-in-out infinite; }
+.ci-ring { animation: fuzz-ring 3.2s ease-in-out infinite; }
+@keyframes fuzz-pulse {
+  0%, 100% { transform: scale(1); opacity: .85; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+@keyframes fuzz-blink {
+  0%, 35% { opacity: 1; }
+  45%, 55% { opacity: .15; }
+  65%, 100% { opacity: 1; }
+}
+@keyframes fuzz-strings {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.4px); }
+}
+@keyframes fuzz-tap {
+  0%, 65%, 100% { transform: rotate(0deg); }
+  78% { transform: rotate(-22deg); }
+}
+@keyframes fuzz-press {
+  0%, 70%, 100% { transform: translateY(0); }
+  82% { transform: translateY(3px); }
+}
+@keyframes fuzz-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes fuzz-waves {
+  0%, 100% { opacity: .22; }
+  50% { opacity: 1; }
+}
+@keyframes fuzz-cym {
+  0%, 70%, 100% { transform: rotate(0deg); }
+  80% { transform: rotate(8deg); }
+}
+@keyframes fuzz-ring {
+  0%, 100% { opacity: .72; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ci-cone, .ci-led, .ci-string, .ci-stick, .ci-key, .ci-bob, .ci-wave, .ci-cym, .ci-ring { animation: none !important; }
 }

@@ -17,9 +17,11 @@ model User {
   email        String   @unique
   passwordHash String
   name         String
+  avatarUrl    String?
   role         Role     @default(CLIENT)
   clientId     String?
   client       Client?  @relation(fields: [clientId], references: [id])
+  events       InstrumentEvent[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
@@ -68,6 +70,7 @@ model Instrument {
   anio              String?
   origen            String?
   imageUrl          String?
+  gallery           String?
   descripcion       String?
   visibleInCatalog  Boolean            @default(true)
   status            String             @default("ingresado")
@@ -92,6 +95,9 @@ model InstrumentEvent {
   id           String     @id @default(cuid())
   instrumentId String
   instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorName    String?
   type         String
   title        String
   detail       String?
@@ -99,6 +105,7 @@ model InstrumentEvent {
 
   @@index([instrumentId])
   @@index([createdAt])
+  @@index([userId])
 }
 
 model Sale {
@@ -129,10 +136,11 @@ model ShowroomAppointment {
   email        String?
   visitType    String
   interestNote String?
-  scheduledAt  DateTime
-  status       String   @default("pending")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  scheduledAt   DateTime
+  status        String   @default("pending")
+  googleEventId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([scheduledAt])
   @@index([status])

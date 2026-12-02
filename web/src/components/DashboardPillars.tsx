@@ -4,7 +4,10 @@ type Props = {
   pathPrefix: string;
   stats: {
     clients: number;
+    /** Inventario visible en el catálogo público. */
     instruments: number;
+    /** Conteo extra. Si se muestra, tiene que ser el mismo número que instruments. */
+    onWeb?: number;
     pendingTotal: number;
     pendingCritical: number;
     salesCount?: number;
@@ -93,8 +96,23 @@ export function DashboardPillars({ pathPrefix, stats, catalogHref, showroomHref 
             key={sec.key}
             className={`rounded-xl border bg-[#0f0f0f] p-4 ${sec.border}`}
           >
-            <p className="text-3xl font-bold tabular-nums text-white">{sec.stat(stats)}</p>
-            <p className="mt-1 text-xs text-[#9c9c9c]">{sec.statLabel}</p>
+            {sec.key === "inventario" && stats.onWeb != null ? (
+              <div className="flex items-end justify-between gap-2">
+                <div>
+                  <p className="text-3xl font-bold tabular-nums text-white">{stats.instruments}</p>
+                  <p className="mt-1 text-xs text-[#9c9c9c]">en inventario</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-3xl font-bold tabular-nums text-white">{stats.onWeb}</p>
+                  <p className="mt-1 text-xs text-[#9c9c9c]">en la web</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-3xl font-bold tabular-nums text-white">{sec.stat(stats)}</p>
+                <p className="mt-1 text-xs text-[#9c9c9c]">{sec.statLabel}</p>
+              </>
+            )}
           </div>
         ))}
       </div>
@@ -125,16 +143,29 @@ export function DashboardPillars({ pathPrefix, stats, catalogHref, showroomHref 
                 </div>
                 <h2 className="fuzz-title mt-4 text-2xl text-white">{sec.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-[#9c9c9c]">{sec.desc}</p>
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <span className="text-2xl font-bold tabular-nums text-white">
-                    {sec.stat(stats)}
-                  </span>
-                  {extra && (
-                    <span className="rounded-full border border-[#e50914]/40 bg-[#1a0a0a] px-2.5 py-0.5 text-xs text-[#e50914]">
-                      {extra}
+                {sec.key === "inventario" && stats.onWeb != null ? (
+                  <div className="mt-5 flex flex-wrap items-end gap-6">
+                    <div>
+                      <p className="text-2xl font-bold tabular-nums text-white">{stats.instruments}</p>
+                      <p className="text-xs text-[#9c9c9c]">en inventario</p>
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold tabular-nums text-white">{stats.onWeb}</p>
+                      <p className="text-xs text-[#9c9c9c]">en la web</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <span className="text-2xl font-bold tabular-nums text-white">
+                      {sec.stat(stats)}
                     </span>
-                  )}
-                </div>
+                    {extra && (
+                      <span className="rounded-full border border-[#e50914]/40 bg-[#1a0a0a] px-2.5 py-0.5 text-xs text-[#e50914]">
+                        {extra}
+                      </span>
+                    )}
+                  </div>
+                )}
                 <p className="mt-4 text-sm font-medium text-[#f2f2f2] group-hover:text-[#e50914]">
                   Entrar →
                 </p>

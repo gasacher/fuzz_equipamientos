@@ -244,8 +244,8 @@ export function ShowroomBookingForm() {
         {submitting ? "Agendando…" : "Agendar visita"}
       </button>
       <p className="text-center text-xs text-[#9c9c9c]">
-        Los horarios marcados como ocupados ya están reservados. Al confirmar se abre WhatsApp para
-        avisarnos.
+        Los horarios marcados como ocupados ya tienen una cita o están bloqueados en el calendario.
+        Al confirmar se abre WhatsApp para avisarnos.
       </p>
     </form>
   );

@@ -48,7 +48,8 @@ export function AdminAppointmentsCalendar({ appointments }: Props) {
         <div>
           <h2 className="fuzz-title text-lg text-white">Calendario semanal</h2>
           <p className="text-xs text-[#9c9c9c]">
-            Cada turno solo admite una cita. Los horarios ocupados no se pueden reservar de nuevo.
+            Cada turno solo admite una cita. Si el horario está ocupado en FUZZ o en Google
+            Calendar, no se puede reservar.
           </p>
         </div>
         <div className="flex gap-2">

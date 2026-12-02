@@ -92,6 +92,7 @@ export function DemoInstrumentoNuevo({ taxonomy }: Props) {
       origen: String(fd.get("origen") || "") || null,
       ig: published.ig ?? null,
       visibleInCatalog: fd.get("visibleInCatalog") === "on",
+      featured: fd.get("featured") === "on",
     };
 
     saveDemoNewInstrument(item);
@@ -130,6 +131,20 @@ export function DemoInstrumentoNuevo({ taxonomy }: Props) {
             <span>
               <span className="block font-medium text-white">Visible en catálogo web</span>
               <span className="block text-xs text-[#9c9c9c]">Desactivado = borrador interno.</span>
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#1c1c1c] bg-[#0f0f0f] p-4">
+            <input
+              type="checkbox"
+              name="featured"
+              className="mt-1 h-4 w-4 accent-[#e50914]"
+            />
+            <span>
+              <span className="block font-medium text-white">Destacado en la vidriera</span>
+              <span className="block text-xs text-[#9c9c9c]">
+                Piezas caras o raras. Pisa el ranking por precio.
+              </span>
             </span>
           </label>
 

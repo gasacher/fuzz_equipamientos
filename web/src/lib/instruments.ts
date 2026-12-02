@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { cleanStoredCaption } from "@/lib/caption-clean";
 
 export type InstrumentInput = {
   historias?: string | null;
@@ -17,6 +18,7 @@ export type InstrumentInput = {
   imageUrl?: string | null;
   descripcion?: string | null;
   visibleInCatalog?: boolean;
+  featured?: boolean;
   clientId?: string | null;
   status?: string;
   location?: string | null;
@@ -29,6 +31,7 @@ export function toInstrumentData(input: InstrumentInput): Prisma.InstrumentCreat
   const { clientId, traceNote: _note, ...rest } = input;
   return {
     ...rest,
+    descripcion: cleanStoredCaption(rest.descripcion),
     status: rest.status ?? "ingresado",
     location: rest.location?.trim() || null,
     buyer: rest.buyer?.trim() || null,

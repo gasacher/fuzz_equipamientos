@@ -108,6 +108,23 @@ export function availableSlotsForDate(
   );
 }
 
+/** Horas de showroom que pisan un intervalo ocupado (cita o evento de calendario). */
+export function hoursOverlappingIntervals(
+  dateStr: string,
+  intervals: { start: string | Date; end: string | Date }[],
+): number[] {
+  return SHOWROOM_SLOT_HOURS.filter((hour) => {
+    const slotStart = buildScheduledAt(dateStr, hour).getTime();
+    const slotEnd = slotStart + 60 * 60 * 1000;
+    return intervals.some((interval) => {
+      const start = new Date(interval.start).getTime();
+      const end = new Date(interval.end).getTime();
+      if (Number.isNaN(start) || Number.isNaN(end)) return false;
+      return start < slotEnd && end > slotStart;
+    });
+  });
+}
+
 export function formatDateInShowroom(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: SHOWROOM_TIMEZONE,

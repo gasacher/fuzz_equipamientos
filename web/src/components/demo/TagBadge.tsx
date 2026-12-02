@@ -8,6 +8,7 @@ const tagLabels: Record<string, string> = {
   consignacion: "Consignación",
   showroom: "Showroom",
   vendido: "Vendido",
+  destacado: "Destacado",
 };
 
 export function TagBadge({ tag }: { tag: string }) {

@@ -3,6 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toInstrumentData, type InstrumentInput } from "@/lib/instruments";
 import { recordInitialTrace } from "@/lib/instrument-trace";
+import { persistFeaturedInstrument } from "@/lib/featured-ids.server";
 import { revalidateClientCatalog } from "@/lib/revalidate-catalog";
 
 export async function GET() {
@@ -51,17 +52,26 @@ export async function POST(request: Request) {
     data: toInstrumentData(body),
   });
 
-  await recordInitialTrace(prisma, item.id, {
-    status: body.status ?? "ingresado",
-    location: body.location,
-    buyer: body.buyer,
-    receiptName: body.receiptName,
-    note: body.traceNote,
-    titulo: body.titulo,
-    ig: body.ig,
-    fb: body.fb,
-    ml: body.ml,
-  });
+  await recordInitialTrace(
+    prisma,
+    item.id,
+    {
+      status: body.status ?? "ingresado",
+      location: body.location,
+      buyer: body.buyer,
+      receiptName: body.receiptName,
+      note: body.traceNote,
+      titulo: body.titulo,
+      ig: body.ig,
+      fb: body.fb,
+      ml: body.ml,
+    },
+    { id: session.id, name: session.name },
+  );
+
+  if (body.featured) {
+    persistFeaturedInstrument(item.id, true);
+  }
 
   revalidateClientCatalog(item.id);
   return NextResponse.json(item, { status: 201 });

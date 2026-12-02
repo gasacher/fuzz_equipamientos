@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | FUZZ",
   },
   description:
-    "Instrumentos y backline en consignación. Catálogo online y showroom en Buenos Aires.",
+    "FUZZ Equipamientos. Catálogo online y showroom en Buenos Aires.",
   icons: {
     icon: [
       { url: "/favicon.ico" },

@@ -7,6 +7,8 @@ export type DemoHistoryEvent = {
   type: string;
   title: string;
   detail: string;
+  actor?: string | null;
+  actorAvatarUrl?: string | null;
 };
 export type DemoClient = (typeof demoFeatures.clients)[number];
 export type DemoContract = DemoClient["contracts"][number];

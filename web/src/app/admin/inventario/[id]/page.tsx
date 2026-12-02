@@ -4,6 +4,7 @@ import { InstrumentTimeline } from "@/components/demo/InstrumentTimeline";
 import { InstrumentTraceabilityCard } from "@/components/demo/InstrumentTraceabilityCard";
 import { StatusBadge } from "@/components/demo/StatusBadge";
 import { mapInstrumentEvents } from "@/lib/instrument-trace";
+import { readUserAvatars } from "@/lib/user-avatar";
 import { receiptDownloadPath } from "@/lib/receipt-file";
 import { computeInstrumentTags } from "@/lib/internal-control";
 import { prisma } from "@/lib/prisma";
@@ -18,7 +19,14 @@ export default async function AdminInstrumentoDetallePage({ params }: Props) {
   });
   if (!item) notFound();
 
-  const history = mapInstrumentEvents(item.events);
+  const mapped = mapInstrumentEvents(item.events);
+  const avatars = readUserAvatars(
+    mapped.flatMap((event) => (event.userId ? [event.userId] : [])),
+  );
+  const history = mapped.map((event) => ({
+    ...event,
+    actorAvatarUrl: event.userId ? (avatars.get(event.userId) ?? null) : null,
+  }));
   const tags = computeInstrumentTags(item);
   const trace = {
     status: item.status,

@@ -1,3 +1,4 @@
+import { UserAvatar } from "@/components/UserAvatar";
 import type { DemoHistoryEvent } from "@/lib/demo-features";
 import { formatDemoDate } from "@/lib/demo-features";
 
@@ -24,7 +25,7 @@ export function InstrumentTimeline({ events, buyer, receipt }: Props) {
     <div className="fuzz-card p-6">
       <h2 className="fuzz-title mb-4 text-lg">Historial del producto</h2>
       <p className="mb-6 text-sm text-[#9c9c9c]">
-        Cada cambio de estado, ubicación o venta queda registrado con fecha y hora.
+        Cada cambio queda registrado con fecha, hora y la persona que lo hizo.
       </p>
 
       {(buyer || receipt) && (
@@ -64,6 +65,12 @@ export function InstrumentTimeline({ events, buyer, receipt }: Props) {
               className={`absolute -left-[1.65rem] top-1 h-3 w-3 rounded-full ring-4 ring-black ${dotColors[ev.type] ?? "bg-[#666]"}`}
             />
             <time className="text-xs text-[#9c9c9c]">{formatDemoDate(ev.at)}</time>
+            {ev.actor && (
+              <p className="mt-0.5 flex items-center gap-2 text-xs font-medium text-white">
+                <UserAvatar name={ev.actor} src={ev.actorAvatarUrl} size={22} />
+                <span>{ev.actor}</span>
+              </p>
+            )}
             <p className="mt-0.5 font-medium text-white">{ev.title}</p>
             <p className="mt-1 text-sm text-[#9c9c9c]">{ev.detail}</p>
           </li>

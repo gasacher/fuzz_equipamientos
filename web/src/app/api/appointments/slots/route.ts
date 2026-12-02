@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import {
+  CALENDAR_UNAVAILABLE_MESSAGE,
+  GoogleCalendarError,
+  occupiedHoursForDate,
+} from "@/lib/appointment-availability.server";
 import {
   SHOWROOM_SLOT_HOURS,
   availableSlotsForDate,
-  dayRangeInShowroom,
-  hourInShowroom,
   isBookableDate,
 } from "@/lib/showroom-schedule";
 
@@ -14,16 +16,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ slots: [] });
   }
 
-  const { start, end } = dayRangeInShowroom(date);
-  const booked = await prisma.showroomAppointment.findMany({
-    where: {
-      scheduledAt: { gte: start, lte: end },
-      status: { not: "cancelled" },
-    },
-    select: { scheduledAt: true },
-  });
-
-  const bookedHours = booked.map((row) => hourInShowroom(row.scheduledAt));
+  let bookedHours: number[];
+  try {
+    bookedHours = await occupiedHoursForDate(date);
+  } catch (error) {
+    if (error instanceof GoogleCalendarError) {
+      console.error("[google-calendar:availability]", error.message);
+      return NextResponse.json({ error: CALENDAR_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
+    throw error;
+  }
   const available = availableSlotsForDate(date, bookedHours);
 
   return NextResponse.json({

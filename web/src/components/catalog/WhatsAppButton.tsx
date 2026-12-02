@@ -5,6 +5,7 @@ type Props = {
   precio?: string;
   className?: string;
   size?: "sm" | "lg";
+  label?: string;
 };
 
 function WhatsAppIcon() {
@@ -15,7 +16,13 @@ function WhatsAppIcon() {
   );
 }
 
-export function WhatsAppButton({ titulo, precio, className = "", size = "lg" }: Props) {
+export function WhatsAppButton({
+  titulo,
+  precio,
+  className = "",
+  size = "lg",
+  label = "Consultar por WhatsApp",
+}: Props) {
   const href = buildWhatsAppConsultUrl(titulo, precio);
   const sizeClass = size === "lg" ? "btn-fuzz gap-2 px-6 py-3 text-base" : "btn-fuzz gap-1.5 px-3 py-2 text-xs";
 
@@ -27,7 +34,7 @@ export function WhatsAppButton({ titulo, precio, className = "", size = "lg" }: 
       className={`inline-flex items-center justify-center font-semibold ${sizeClass} ${className}`}
     >
       <WhatsAppIcon />
-      Consultar por WhatsApp
+      {label}
     </a>
   );
 }

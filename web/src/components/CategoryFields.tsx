@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { toCanonicalCategory } from "@/lib/catalog-categories";
 import { ensureTaxonomyIncludes } from "@/lib/taxonomy";
 import type { InstrumentTaxonomy } from "@/lib/taxonomy";
 
@@ -23,13 +24,15 @@ export function CategoryFields({
   initialCategoria = "",
   initialSubcategoria = null,
 }: Props) {
+  const initialCanonical = toCanonicalCategory(initialCategoria);
+
   const enriched = useMemo(
-    () => ensureTaxonomyIncludes(taxonomy, initialCategoria, initialSubcategoria),
-    [taxonomy, initialCategoria, initialSubcategoria],
+    () => ensureTaxonomyIncludes(taxonomy, initialCanonical, initialSubcategoria),
+    [taxonomy, initialCanonical, initialSubcategoria],
   );
 
   const [categoriaSelect, setCategoriaSelect] = useState(() =>
-    resolveInitialSelect(initialCategoria, enriched.categories),
+    resolveInitialSelect(initialCanonical, enriched.categories),
   );
   const [categoriaNew, setCategoriaNew] = useState(() =>
     categoriaSelect === NEW_VALUE ? initialCategoria.trim() : "",
@@ -44,7 +47,7 @@ export function CategoryFields({
   }, [effectiveCategoria, enriched.subcategoriesByCategory]);
 
   const [subSelect, setSubSelect] = useState(() => {
-    const cat = initialCategoria.trim();
+    const cat = initialCanonical;
     const opts = cat ? (enriched.subcategoriesByCategory[cat] ?? []) : [];
     return resolveInitialSelect(initialSubcategoria ?? undefined, opts);
   });

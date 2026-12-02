@@ -23,6 +23,7 @@ type Instrument = {
   origen: string | null;
   ig: string | null;
   visibleInCatalog?: boolean;
+  featured?: boolean;
 };
 
 type Props = {
@@ -97,6 +98,7 @@ export function DemoInstrumentoEditar({
           imageUrl: null,
           descripcion: null,
           visibleInCatalog: item.visibleInCatalog ?? true,
+          featured: item.featured ?? false,
         }}
       />
     </div>

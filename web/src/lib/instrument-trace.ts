@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import { getStatusLabel, type InstrumentStatus } from "@/lib/instrument-status";
+import { getStatusLabel } from "@/lib/instrument-status";
 import {
   formatPublishedNetworksDetail,
   publishedNetworksEqual,
@@ -18,6 +18,11 @@ type TraceInput = {
   ml?: boolean;
 };
 
+export type TraceActor = {
+  id: string;
+  name: string;
+};
+
 const statusTitles: Record<string, string> = {
   ingresado: "Estado: ingresado",
   pendiente_foto: "Estado: pendiente de foto",
@@ -33,6 +38,7 @@ export async function recordInstrumentEvent(
   prisma: PrismaClient,
   instrumentId: string,
   data: { type: string; title: string; detail?: string | null },
+  actor?: TraceActor | null,
 ) {
   return prisma.instrumentEvent.create({
     data: {
@@ -40,6 +46,8 @@ export async function recordInstrumentEvent(
       type: data.type,
       title: data.title,
       detail: data.detail ?? null,
+      userId: actor?.id ?? null,
+      actorName: actor?.name?.trim() || null,
     },
   });
 }
@@ -48,6 +56,7 @@ export async function recordInitialTrace(
   prisma: PrismaClient,
   instrumentId: string,
   input: TraceInput,
+  actor?: TraceActor | null,
 ) {
   const note = input.note?.trim();
   const location = input.location?.trim() || null;
@@ -57,20 +66,20 @@ export async function recordInitialTrace(
     type: "ingreso",
     title: "Ingreso al sistema",
     detail: note || `Producto ingresado: ${titulo}`,
-  });
+  }, actor);
 
   await recordInstrumentEvent(prisma, instrumentId, {
     type: "estado",
     title: statusTitles[input.status] ?? `Estado: ${getStatusLabel(input.status)}`,
     detail: note || "Estado inicial al ingreso.",
-  });
+  }, actor);
 
   if (location) {
     await recordInstrumentEvent(prisma, instrumentId, {
       type: "ubicacion",
       title: "Ubicación inicial",
       detail: location,
-    });
+    }, actor);
   }
 
   if (input.status === "vendido" && input.buyer?.trim()) {
@@ -79,7 +88,7 @@ export async function recordInitialTrace(
       type: "venta",
       title: "Vendido",
       detail: `Comprador: ${input.buyer.trim()}${receipt ? `. Recibo: ${receipt}` : ""}`,
-    });
+    }, actor);
   }
 
   if (input.status === "publicado") {
@@ -91,7 +100,7 @@ export async function recordInitialTrace(
         fb: input.fb,
         ml: input.ml,
       }),
-    });
+    }, actor);
   }
 }
 
@@ -106,8 +115,11 @@ export async function recordTraceChanges(
     ig: string | null;
     fb: boolean;
     ml: boolean;
+    valorUsd?: number | null;
+    descripcion?: string | null;
   },
-  after: TraceInput,
+  after: TraceInput & { valorUsd?: number | null; descripcion?: string | null },
+  actor?: TraceActor | null,
 ) {
   const note = after.note?.trim();
   const location = after.location?.trim() || null;
@@ -127,7 +139,7 @@ export async function recordTraceChanges(
       type: "estado",
       title: statusTitles[after.status] ?? `Estado: ${getStatusLabel(after.status)}`,
       detail: note || "Cambio de estado registrado.",
-    });
+    }, actor);
   }
 
   if (location !== (before.location?.trim() || null)) {
@@ -135,7 +147,31 @@ export async function recordTraceChanges(
       type: "ubicacion",
       title: "Ubicación actualizada",
       detail: location ?? "Sin ubicación",
-    });
+    }, actor);
+  }
+
+  if (
+    after.valorUsd !== undefined &&
+    (after.valorUsd ?? null) !== (before.valorUsd ?? null)
+  ) {
+    const from = before.valorUsd == null ? "sin precio" : `USD ${before.valorUsd}`;
+    const to = after.valorUsd == null ? "sin precio" : `USD ${after.valorUsd}`;
+    await recordInstrumentEvent(prisma, instrumentId, {
+      type: "nota",
+      title: "Precio actualizado",
+      detail: `${from} → ${to}`,
+    }, actor);
+  }
+
+  if (
+    after.descripcion !== undefined &&
+    (after.descripcion ?? null) !== (before.descripcion ?? null)
+  ) {
+    await recordInstrumentEvent(prisma, instrumentId, {
+      type: "nota",
+      title: "Copy actualizado",
+      detail: note || "Se modificó el texto de la ficha.",
+    }, actor);
   }
 
   if (
@@ -146,7 +182,7 @@ export async function recordTraceChanges(
       type: "publicacion",
       title: "Publicado en redes",
       detail: formatPublishedNetworksDetail(afterPublished),
-    });
+    }, actor);
   }
 
   if (
@@ -159,17 +195,26 @@ export async function recordTraceChanges(
       type: "venta",
       title: "Vendido",
       detail: `Comprador: ${after.buyer.trim()}${receipt ? `. Recibo: ${receipt}` : ""}`,
-    });
+    }, actor);
   }
 }
 
 export function mapInstrumentEvents(
-  events: { type: string; title: string; detail: string | null; createdAt: Date }[],
+  events: {
+    type: string;
+    title: string;
+    detail: string | null;
+    createdAt: Date;
+    actorName?: string | null;
+    userId?: string | null;
+  }[],
 ) {
   return events.map((e) => ({
     at: e.createdAt.toISOString(),
     type: e.type,
     title: e.title,
     detail: e.detail ?? "",
+    actor: e.actorName ?? null,
+    userId: e.userId ?? null,
   }));
 }

@@ -26,7 +26,9 @@ type InstrumentForControl = Pick<
   | "valorUsd"
   | "createdAt"
   | "updatedAt"
->;
+> & {
+  featured?: boolean | null;
+};
 
 function daysSince(date: Date) {
   return Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -35,6 +37,7 @@ function daysSince(date: Date) {
 export function computeInstrumentTags(item: InstrumentForControl): string[] {
   const tags: string[] = [];
   if (!item.visibleInCatalog) tags.push("borrador");
+  if (item.featured) tags.push("destacado");
   if (!item.imageUrl || item.status === "pendiente_foto") tags.push("falta_foto");
   if (item.valorUsd == null) tags.push("sin_precio");
   if (item.status === "foteado") tags.push("pendiente_publicar");

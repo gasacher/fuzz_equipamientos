@@ -5,7 +5,7 @@ import { appPath } from "@/lib/site-path";
 import { panelDemoPath } from "@/lib/panel-demo-path";
 
 export const metadata: Metadata = {
-  title: "Panel FUZZ",
+  title: { absolute: "Panel FUZZ" },
   description: "Panel de administración FUZZ — vista de demostración.",
 };
 

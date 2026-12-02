@@ -7,6 +7,8 @@ import { StatusBadge } from "@/components/demo/StatusBadge";
 import { TagBadge } from "@/components/demo/TagBadge";
 import type { InstrumentRow } from "@/components/InstrumentTable";
 import adminDemo from "@/data/admin-demo.json";
+import { toCanonicalCategory } from "@/lib/catalog-categories";
+import { isFeaturedInstrument } from "@/lib/featured-ids";
 import { getDemoTraceabilityDisplay, getStatusLabel } from "@/lib/demo-features";
 import { computeInstrumentTags } from "@/lib/internal-control";
 import { INSTRUMENT_STATUSES } from "@/lib/instrument-status";
@@ -33,7 +35,7 @@ export function DemoInventarioTable({ items: staticItems, mergeSessionNew = true
   const items = useMemo(() => [...newItems, ...staticItems], [newItems, staticItems]);
 
   const categories = useMemo(
-    () => [...new Set(items.map((i) => i.categoria))].sort(),
+    () => [...new Set(items.map((i) => toCanonicalCategory(i.categoria)))].sort((a, b) => a.localeCompare(b, "es")),
     [items],
   );
 
@@ -56,6 +58,7 @@ export function DemoInventarioTable({ items: staticItems, mergeSessionNew = true
           contacto: item.contacto,
           status,
           visibleInCatalog: item.visibleInCatalog ?? true,
+          featured: item.featured ?? isFeaturedInstrument(item.id),
           imageUrl: item.imageUrl ?? null,
           valorUsd: item.valorUsd,
           createdAt: new Date(),
@@ -69,7 +72,7 @@ export function DemoInventarioTable({ items: staticItems, mergeSessionNew = true
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return rows.filter(({ item, trace, tags }) => {
-      if (cat && item.categoria !== cat) return false;
+      if (cat && toCanonicalCategory(item.categoria) !== cat) return false;
       if (statusFilter && trace.status !== statusFilter) return false;
       if (!term) return true;
       return (
@@ -139,7 +142,7 @@ export function DemoInventarioTable({ items: staticItems, mergeSessionNew = true
                 <td className="font-medium text-white">
                   {item.titulo}
                   <span className="mt-0.5 block text-xs text-[#9c9c9c]">
-                    {item.categoria}
+                    {toCanonicalCategory(item.categoria)}
                     {item.subcategoria ? ` · ${item.subcategoria}` : ""}
                   </span>
                 </td>

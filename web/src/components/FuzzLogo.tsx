@@ -11,8 +11,8 @@ type Props = {
 };
 
 const sizeClass = {
-  bar: "h-12 w-auto sm:h-14 md:h-16",
-  login: "h-16 w-auto md:h-20",
+  bar: "h-[4.5rem] w-auto sm:h-[5.5rem] md:h-[6.5rem]",
+  login: "h-[5.5rem] w-auto md:h-[6.5rem]",
   footer: "h-16 w-auto md:h-[4.5rem]",
 } as const;
 

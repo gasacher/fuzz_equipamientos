@@ -1,3 +1,5 @@
+import { mergeCanonicalCategories, toCanonicalCategory } from "@/lib/catalog-categories";
+
 export type InstrumentTaxonomy = {
   categories: string[];
   subcategoriesByCategory: Record<string, string[]>;
@@ -10,7 +12,7 @@ export function buildTaxonomy(
   const subs = new Map<string, Set<string>>();
 
   for (const item of items) {
-    const cat = item.categoria.trim();
+    const cat = toCanonicalCategory(item.categoria.trim());
     if (!cat) continue;
     categories.add(cat);
     const sub = item.subcategoria?.trim();
@@ -26,7 +28,7 @@ export function buildTaxonomy(
   }
 
   return {
-    categories: [...categories].sort((a, b) => a.localeCompare(b, "es")),
+    categories: mergeCanonicalCategories([...categories]),
     subcategoriesByCategory,
   };
 }
@@ -36,7 +38,7 @@ export function ensureTaxonomyIncludes(
   categoria: string,
   subcategoria: string | null,
 ): InstrumentTaxonomy {
-  const cat = categoria.trim();
+  const cat = toCanonicalCategory(categoria.trim());
   const sub = subcategoria?.trim() || null;
   const categories = new Set(taxonomy.categories);
   const subs = { ...taxonomy.subcategoriesByCategory };
@@ -49,7 +51,7 @@ export function ensureTaxonomyIncludes(
   }
 
   return {
-    categories: [...categories].sort((a, b) => a.localeCompare(b, "es")),
+    categories: mergeCanonicalCategories([...categories]),
     subcategoriesByCategory: subs,
   };
 }

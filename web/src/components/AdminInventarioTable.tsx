@@ -6,6 +6,7 @@ import { PublishedNetworksBadges } from "@/components/demo/PublishedNetworksBadg
 import { StatusBadge } from "@/components/demo/StatusBadge";
 import { TagBadge } from "@/components/demo/TagBadge";
 import { computeInstrumentTags } from "@/lib/internal-control";
+import { toCanonicalCategory } from "@/lib/catalog-categories";
 import { INSTRUMENT_STATUSES, getStatusLabel } from "@/lib/instrument-status";
 
 export type AdminInstrumentRow = {
@@ -21,6 +22,7 @@ export type AdminInstrumentRow = {
   fb?: boolean;
   ml?: boolean;
   visibleInCatalog?: boolean;
+  featured?: boolean;
   imageUrl?: string | null;
 };
 
@@ -40,7 +42,7 @@ export function AdminInventarioTable({
   const [statusFilter, setStatusFilter] = useState("");
 
   const categories = useMemo(
-    () => [...new Set(items.map((i) => i.categoria))].sort(),
+    () => [...new Set(items.map((i) => toCanonicalCategory(i.categoria)))].sort((a, b) => a.localeCompare(b, "es")),
     [items],
   );
 
@@ -55,6 +57,7 @@ export function AdminInventarioTable({
           contacto: item.contacto,
           status: item.status,
           visibleInCatalog: item.visibleInCatalog ?? true,
+          featured: item.featured ?? false,
           imageUrl: item.imageUrl ?? null,
           valorUsd: item.valorUsd,
           createdAt: new Date(),
@@ -72,7 +75,7 @@ export function AdminInventarioTable({
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return rows.filter(({ item, tags }) => {
-      if (cat && item.categoria !== cat) return false;
+      if (cat && toCanonicalCategory(item.categoria) !== cat) return false;
       if (statusFilter && item.status !== statusFilter) return false;
       if (!term) return true;
       return (
@@ -146,7 +149,7 @@ export function AdminInventarioTable({
                 <td className="font-medium text-white">
                   {item.titulo}
                   <span className="mt-0.5 block text-xs text-[#9c9c9c]">
-                    {item.categoria}
+                    {toCanonicalCategory(item.categoria)}
                     {item.subcategoria ? ` · ${item.subcategoria}` : ""}
                   </span>
                 </td>

@@ -56,6 +56,7 @@ export function traceabilityFieldsFromPublished(source: PublishedNetworksSource)
 type FieldsProps = TraceabilityFieldValues & {
   onChange: (patch: Partial<TraceabilityFieldValues>) => void;
   heading?: string;
+  hideInstagramUrl?: boolean;
 };
 
 export function InstrumentTraceabilityFields({
@@ -73,6 +74,7 @@ export function InstrumentTraceabilityFields({
   instagramUrl,
   onChange,
   heading = "Estado y ubicación",
+  hideInstagramUrl = false,
 }: FieldsProps) {
   return (
     <div className="space-y-4">
@@ -153,7 +155,7 @@ export function InstrumentTraceabilityFields({
               {PUBLISHED_NETWORK_LABELS.mercadoLibre}
             </label>
           </div>
-          {publishedInstagram && (
+          {publishedInstagram && !hideInstagramUrl && (
             <label className="block space-y-1">
               <span className="text-xs text-[#9c9c9c]">Link de la publicación en Instagram *</span>
               <input
@@ -165,6 +167,11 @@ export function InstrumentTraceabilityFields({
                 required
               />
             </label>
+          )}
+          {publishedInstagram && hideInstagramUrl && !instagramUrl.trim() && (
+            <p className="text-xs text-[#9c9c9c]">
+              Pegá el link de la publicación en la sección de fotos y copy.
+            </p>
           )}
         </div>
       )}

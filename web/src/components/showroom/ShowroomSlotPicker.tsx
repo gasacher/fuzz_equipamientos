@@ -23,26 +23,54 @@ export function ShowroomSlotPicker({ date, hour, onDateChange, onHourChange }: P
   const bookableDays = listBookableDates(14);
   const [bookedHours, setBookedHours] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     if (!date) {
       setBookedHours([]);
+      setLoadError("");
       return;
     }
+    let cancelled = false;
     setLoading(true);
+    setLoadError("");
     if (isStaticCatalogSite()) {
       setBookedHours(getDemoBookedHours(date));
       setLoading(false);
       return;
     }
     fetch(`/api/appointments/slots?date=${encodeURIComponent(date)}`)
-      .then((r) => r.json())
-      .then((data: { bookedHours?: number[] }) => {
+      .then(async (response) => {
+        const data = (await response.json().catch(() => ({}))) as {
+          bookedHours?: number[];
+          error?: string;
+        };
+        if (!response.ok) {
+          throw new Error(data.error || "No pudimos verificar la disponibilidad");
+        }
+        return data;
+      })
+      .then((data) => {
+        if (cancelled) return;
         setBookedHours(data.bookedHours ?? []);
       })
-      .catch(() => setBookedHours([]))
-      .finally(() => setLoading(false));
-  }, [date]);
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setBookedHours([]);
+        onHourChange("");
+        setLoadError(
+          error instanceof Error && error.message
+            ? error.message
+            : "No pudimos verificar la disponibilidad. Recargá antes de reservar.",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [date, onHourChange]);
 
   const availableHours = SHOWROOM_SLOT_HOURS.filter((h) => !bookedHours.includes(h));
 
@@ -85,15 +113,16 @@ export function ShowroomSlotPicker({ date, hour, onDateChange, onHourChange }: P
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {SHOWROOM_SLOT_HOURS.map((slotHour) => {
               const occupied = bookedHours.includes(slotHour) || isSlotInPast(date, slotHour);
+              const unavailable = Boolean(loadError) || occupied;
               const selected = hour === slotHour;
               return (
                 <button
                   key={slotHour}
                   type="button"
-                  disabled={occupied}
+                  disabled={unavailable}
                   onClick={() => onHourChange(slotHour)}
                   className={`rounded-lg border px-2 py-3 text-sm transition ${
-                    occupied
+                    unavailable
                       ? "cursor-not-allowed border-[#333] bg-[#0a0a0a] text-[#555] line-through"
                       : selected
                         ? "border-[#e50914] bg-[#1a0a0a] text-white"
@@ -101,7 +130,7 @@ export function ShowroomSlotPicker({ date, hour, onDateChange, onHourChange }: P
                   }`}
                 >
                   {formatSlotLabel(slotHour)}
-                  {occupied && (
+                  {occupied && !loadError && (
                     <span className="mt-1 block text-[10px] no-underline">Ocupado</span>
                   )}
                 </button>
@@ -109,7 +138,8 @@ export function ShowroomSlotPicker({ date, hour, onDateChange, onHourChange }: P
             })}
           </div>
         )}
-        {!loading && date && availableHours.length === 0 && (
+        {loadError && <p className="mt-2 text-sm text-[#e50914]">{loadError}</p>}
+        {!loading && !loadError && date && availableHours.length === 0 && (
           <p className="mt-2 text-sm text-[#ffb020]">Este día no tiene horarios libres.</p>
         )}
       </div>

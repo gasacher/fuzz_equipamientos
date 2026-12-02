@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { toCanonicalCategory } from "@/lib/catalog-categories";
 import { isHttpUrl } from "@/lib/http-url";
 
 export type InstrumentRow = {
@@ -19,6 +20,7 @@ export type InstrumentRow = {
   imageUrl?: string | null;
   clientName?: string | null;
   visibleInCatalog?: boolean;
+  featured?: boolean;
 };
 
 type Props = {
@@ -46,14 +48,17 @@ export function InstrumentTable({
   const [visibility, setVisibility] = useState<"" | "published" | "draft">("");
 
   const categories = useMemo(
-    () => [...new Set(items.map((i) => i.categoria))].sort(),
+    () =>
+      [...new Set(items.map((i) => toCanonicalCategory(i.categoria)))].sort((a, b) =>
+        a.localeCompare(b, "es"),
+      ),
     [items],
   );
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return items.filter((i) => {
-      if (cat && i.categoria !== cat) return false;
+      if (cat && toCanonicalCategory(i.categoria) !== cat) return false;
       if (visibility === "published" && i.visibleInCatalog === false) return false;
       if (visibility === "draft" && i.visibleInCatalog !== false) return false;
       if (!term) return true;
@@ -125,7 +130,7 @@ export function InstrumentTable({
           <tbody>
             {filtered.map((i) => (
               <tr key={i.id}>
-                <td>{i.categoria}</td>
+                <td>{toCanonicalCategory(i.categoria)}</td>
                 <td className="text-[#9c9c9c]">{i.subcategoria ?? "—"}</td>
                 <td className="font-medium text-white">
                   <span>{i.titulo}</span>

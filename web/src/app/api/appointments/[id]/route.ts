@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth";
+import { syncStoredAppointment } from "@/lib/appointment-availability.server";
 import { prisma } from "@/lib/prisma";
 import { APPOINTMENT_STATUSES } from "@/lib/showroom-schedule";
 
@@ -23,6 +24,15 @@ export async function PATCH(request: Request, { params }: Params) {
     where: { id },
     data: { status: body.status },
   });
+
+  try {
+    await syncStoredAppointment(appointment);
+  } catch (error) {
+    console.error(
+      "[google-calendar:sync]",
+      error instanceof Error ? error.message : error,
+    );
+  }
 
   return NextResponse.json(appointment);
 }

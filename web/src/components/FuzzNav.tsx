@@ -5,10 +5,11 @@ import type { SessionUser } from "@/lib/auth";
 
 type Props = {
   user: SessionUser;
+  avatarUrl?: string | null;
   catalogMode?: boolean;
 };
 
-export function FuzzNav({ user, catalogMode }: Props) {
+export function FuzzNav({ user, avatarUrl, catalogMode }: Props) {
   const isAdmin = user.role === "ADMIN";
   const maxW = catalogMode ? "max-w-7xl" : "max-w-6xl";
 
@@ -19,6 +20,8 @@ export function FuzzNav({ user, catalogMode }: Props) {
         catalogHref="/admin/catalogo"
         publicSiteHref="/"
         userName={user.name}
+        avatarUrl={avatarUrl}
+        profileHref="/admin/perfil"
         showLogout
       />
     );

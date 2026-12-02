@@ -3,6 +3,8 @@ import { requireSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { InstrumentInput } from "@/lib/instruments";
 import { recordTraceChanges } from "@/lib/instrument-trace";
+import { persistFeaturedInstrument } from "@/lib/featured-ids.server";
+import { cleanStoredCaption } from "@/lib/caption-clean";
 import { revalidateClientCatalog } from "@/lib/revalidate-catalog";
 
 type Params = { params: Promise<{ id: string }> };
@@ -33,7 +35,7 @@ export async function PATCH(request: Request, { params }: Params) {
       fb: body.fb ?? false,
       ml: body.ml ?? false,
       imageUrl: body.imageUrl ?? null,
-      descripcion: body.descripcion ?? null,
+      descripcion: cleanStoredCaption(body.descripcion),
       visibleInCatalog: body.visibleInCatalog ?? true,
       status: body.status ?? before.status,
       location: body.location?.trim() || null,
@@ -53,6 +55,8 @@ export async function PATCH(request: Request, { params }: Params) {
       ig: before.ig,
       fb: before.fb,
       ml: before.ml,
+      valorUsd: before.valorUsd,
+      descripcion: before.descripcion,
     },
     {
       status: body.status ?? before.status,
@@ -63,8 +67,15 @@ export async function PATCH(request: Request, { params }: Params) {
       ig: body.ig,
       fb: body.fb,
       ml: body.ml,
+      valorUsd: body.valorUsd,
+      descripcion: cleanStoredCaption(body.descripcion),
     },
+    { id: session.id, name: session.name },
   );
+
+  if (typeof body.featured === "boolean") {
+    persistFeaturedInstrument(id, body.featured);
+  }
 
   revalidateClientCatalog(id);
   return NextResponse.json(item);

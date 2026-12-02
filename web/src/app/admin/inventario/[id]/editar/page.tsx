@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteInstrumentButton } from "@/components/DeleteInstrumentButton";
 import { InstrumentForm } from "@/components/InstrumentForm";
+import { isFeaturedInstrument } from "@/lib/featured-ids";
 import { getInstrumentTaxonomy } from "@/lib/get-taxonomy";
+import { readInstrumentPhotos } from "@/lib/instrument-photos";
 import { prisma } from "@/lib/prisma";
 
 type Props = { params: Promise<{ id: string }> };
@@ -39,8 +41,10 @@ export default async function AdminEditarInstrumentoPage({ params }: Props) {
           fb: item.fb,
           ml: item.ml,
           imageUrl: item.imageUrl,
+          photos: readInstrumentPhotos(item.id),
           descripcion: item.descripcion,
           visibleInCatalog: item.visibleInCatalog,
+          featured: isFeaturedInstrument(item.id),
           status: item.status,
           location: item.location,
           buyer: item.buyer,

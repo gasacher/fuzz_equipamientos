@@ -4,7 +4,7 @@ import { CatalogContainer } from "@/components/CatalogContainer";
 import { ShowroomBookingForm } from "@/components/showroom/ShowroomBookingForm";
 
 export const metadata: Metadata = {
-  title: "Agendar visita | FUZZ",
+  title: "Agendar visita",
   description: "Reservá tu visita al showroom FUZZ. Lun–vie, 11 a 19 h.",
 };
 

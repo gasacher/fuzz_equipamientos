@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireSession } from "@/lib/auth";
+import {
+  CALENDAR_UNAVAILABLE_MESSAGE,
+  GoogleCalendarError,
+  occupiedHoursForDate,
+  syncStoredAppointment,
+} from "@/lib/appointment-availability.server";
 import { sendAppointmentEmail } from "@/lib/appointment-email.server";
 import {
   buildVisitorWhatsAppUrl,
@@ -68,6 +74,20 @@ export async function POST(request: Request) {
 
   const scheduledAt = buildScheduledAt(date, hour);
 
+  let occupied: number[];
+  try {
+    occupied = await occupiedHoursForDate(date);
+  } catch (error) {
+    if (error instanceof GoogleCalendarError) {
+      console.error("[google-calendar:availability]", error.message);
+      return NextResponse.json({ error: CALENDAR_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
+    throw error;
+  }
+  if (occupied.includes(hour)) {
+    return NextResponse.json({ error: "Ese horario ya está reservado" }, { status: 409 });
+  }
+
   const conflict = await prisma.showroomAppointment.findFirst({
     where: {
       scheduledAt,
@@ -88,6 +108,15 @@ export async function POST(request: Request) {
       scheduledAt,
     },
   });
+
+  try {
+    await syncStoredAppointment(appointment);
+  } catch (error) {
+    console.error(
+      "[google-calendar:sync]",
+      error instanceof Error ? error.message : error,
+    );
+  }
 
   const notifyPayload: AppointmentNotifyPayload = {
     visitorName,
